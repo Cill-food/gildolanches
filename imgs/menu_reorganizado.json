@@ -1,0 +1,200 @@
+{
+  "restaurant": {
+    "name": "Gildo Lanches",
+    "location": "Av. Paulista, 1578 - Bela Vista",
+    "whatsapp": "(11) 99999-9999"
+  },
+  "destaques": [
+    {
+      "id": "001",
+      "nome": "Temaki de Frango + Coca-Cola Original 350ml",
+      "preco": 32.99,
+      "preco_original": 36.89,
+      "descricao": "",
+      "img": "placeholder.jpg"
+    },
+    {
+      "id": "002",
+      "nome": "Hambúrguer Artesanal + Coca-Cola Original 350ml",
+      "preco": 25.99,
+      "preco_original": 28.89,
+      "descricao": "Pão artesanal brioche, carne 100g, queijo cheddar e bacon",
+      "img": "placeholder.jpg"
+    },
+    {
+      "id": "003",
+      "nome": "X-Egg + Coca-Cola Original 350ml",
+      "preco": 17.3,
+      "preco_original": 18.8,
+      "descricao": "Pão bola, carne de hambúrguer, ovo, salsicha e cheddar",
+      "img": "placeholder.jpg"
+    }
+  ],
+  "categorias": [
+    {
+      "id": "combos_coca_cola",
+      "nome": "Combos Coca-Cola",
+      "itens": [
+        {
+          "id": "004",
+          "nome": "Temaki de Frango + Coca-Cola Original 350ml",
+          "preco": 32.99,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "005",
+          "nome": "X-Egg + Coca-Cola Original 350ml",
+          "preco": 17.3,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "006",
+          "nome": "Hambúrguer Artesanal + Coca-Cola Original 350ml",
+          "preco": 25.99,
+          "img": "placeholder.jpg"
+        }
+      ]
+    },
+    {
+      "id": "comidas",
+      "nome": "Comidas",
+      "itens": [
+        {
+          "id": "007",
+          "nome": "Temaki de Charque",
+          "preco": 27.99,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "008",
+          "nome": "Temaki de Frango",
+          "preco": 27.99,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "009",
+          "nome": "Temaki de Salmão",
+          "preco": 27.99,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "010",
+          "nome": "X-Egg",
+          "preco": 9.9,
+          "descricao": "Pão bola, carne de hambúrguer, ovo, salsicha e cheddar",
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "011",
+          "nome": "Hambúrguer Artesanal",
+          "preco": 19.99,
+          "descricao": "Pão artesanal brioche, carne 100g, queijo cheddar e bacon",
+          "img": "placeholder.jpg"
+        }
+      ]
+    },
+    {
+      "id": "sobremesas",
+      "nome": "Sobremesas",
+      "itens": [
+        {
+          "id": "012",
+          "nome": "Natinha",
+          "preco": 8.9,
+          "descricao": "Empada doce de leite condensado",
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "013",
+          "nome": "Palha Italiana Bem Casado",
+          "preco": 8.9,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "014",
+          "nome": "Palha Italiana Chocolate",
+          "preco": 8.9,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "015",
+          "nome": "Palha Italiana Leite Ninho",
+          "preco": 8.9,
+          "img": "placeholder.jpg"
+        }
+      ]
+    },
+    {
+      "id": "bebidas",
+      "nome": "Bebidas",
+      "itens": [
+        {
+          "id": "016",
+          "nome": "Coca-Cola 1L",
+          "preco": 13.99,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "017",
+          "nome": "Coca-Cola Original 350ml",
+          "preco": 8.9,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "018",
+          "nome": "Fanta Laranja 350ml",
+          "preco": 8.9,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "019",
+          "nome": "Guaraná Antarctica 1L",
+          "preco": 9.99,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "020",
+          "nome": "H2OH Limoneto 500ml",
+          "preco": 8.9,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "021",
+          "nome": "Sprite Lemon Fresh 510ml",
+          "preco": 8.9,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "022",
+          "nome": "Sprite Original 350ml",
+          "preco": 8.9,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "023",
+          "nome": "Água Mineral sem Gás Santa Joana 500ml",
+          "preco": 3.99,
+          "img": "placeholder.jpg"
+        },
+        {
+          "id": "024",
+          "nome": "Suco de Caju",
+          "preco": 8.9,
+          "img": "placeholder.jpg"
+        }
+      ]
+    },
+    {
+      "id": "cervejas",
+      "nome": "Cervejas",
+      "itens": [
+        {
+          "id": "025",
+          "nome": "Cerveja Chopp Latão Brahma 473ml",
+          "preco": 8.99,
+          "img": "placeholder.jpg"
+        }
+      ]
+    }
+  ]
+}

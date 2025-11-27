@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gildo Lanches - Cardápio Digital</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="https://www.instagram.com/gildolanchespe/" target="_blank">
+        <img
+          src="imgs/gildo_head.png"
+          alt="Logo Gildo Lanches"
+          class="logo-header"
+        />
+      </a>
+      <h1 id="restaurant-name"></h1>
+      <p id="restaurant-location"></p>
+      <p id="restaurant-whatsapp"></p>
+      <!-- Ícone do Carrinho no Header -->
+      <div class="cart-icon" id="cart-icon">
+        <span class="cart-count" id="cart-count">0</span>
+        🛒
+      </div>
+    </header>
+
+    <!-- Filtro + Busca -->
+    <div class="controls-container">
+      <div class="category-filter">
+        <button class="filter-btn active" data-category="todos">Todos</button>
+        <div id="category-buttons"></div>
+      </div>
+
+      <div class="search-container">
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Buscar item..."
+          autocomplete="off"
+        />
+        <div id="autocomplete-results" class="autocomplete-dropdown"></div>
+      </div>
+    </div>
+
+    <!-- Destaques -->
+    <section id="destaques" class="section">
+      <h2>Destaques</h2>
+      <div class="items-grid" id="destaques-grid"></div>
+    </section>
+
+    <!-- Todas as categorias (sem abas) -->
+    <div id="all-categories"></div>
+
+    <!-- Modal do Carrinho -->
+    <div id="cart-modal" class="modal">
+      <div class="modal-content">
+        <span class="close-modal" id="close-modal">&times;</span>
+        <h2>Seu Carrinho</h2>
+        <div id="cart-items"></div>
+        <div class="cart-total">
+          <strong>Total:</strong> R$ <span id="cart-total-price">0.00</span>
+        </div>
+        <button id="checkout-btn" class="checkout-btn">Finalizar Pedido</button>
+      </div>
+    </div>
+
+    <script>
+      // Carrinho de Compras
+      let cart = [];
+      const CART_STORAGE_KEY = "gildo_lanches_cart";
+
+      // Carregar carrinho do localStorage
+      function loadCart() {
+        const storedCart = localStorage.getItem(CART_STORAGE_KEY);
+        if (storedCart) {
+          cart = JSON.parse(storedCart);
+          updateCartDisplay();
+        }
+      }
+
+      // Salvar carrinho no localStorage
+      function saveCart() {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      }
+
+      // Adicionar item ao carrinho
+      function addToCart(item) {
+        const existingItem = cart.find((cartItem) => cartItem.id === item.id);
+        if (existingItem) {
+          existingItem.quantity += 1;
+        } else {
+          cart.push({ ...item, quantity: 1 });
+        }
+        saveCart();
+        updateCartDisplay();
+        showNotification("Item adicionado ao carrinho!");
+      }
+
+      // Remover item do carrinho
+      function removeFromCart(itemId) {
+        cart = cart.filter((item) => item.id !== itemId);
+        saveCart();
+        updateCartDisplay();
+      }
+
+      // Atualizar quantidade de item
+      function updateQuantity(itemId, change) {
+        const item = cart.find((item) => item.id === itemId);
+        if (item) {
+          item.quantity += change;
+          if (item.quantity <= 0) {
+            removeFromCart(itemId);
+          } else {
+            saveCart();
+            updateCartDisplay();
+          }
+        }
+      }
+
+      // Calcular total do carrinho
+      function calculateTotal() {
+        return cart
+          .reduce((total, item) => total + item.preco * item.quantity, 0)
+          .toFixed(2);
+      }
+
+      // Atualizar exibição do carrinho
+      function updateCartDisplay() {
+        const cartCount = document.getElementById("cart-count");
+        const cartItemsContainer = document.getElementById("cart-items");
+        const cartTotalPrice = document.getElementById("cart-total-price");
+
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        cartCount.textContent = totalItems;
+
+        cartItemsContainer.innerHTML = "";
+        if (cart.length === 0) {
+          cartItemsContainer.innerHTML = "<p>Seu carrinho está vazio.</p>";
+        } else {
+          cart.forEach((item) => {
+            const cartItem = document.createElement("div");
+            cartItem.className = "cart-item";
+            cartItem.innerHTML = `
+              <div class="cart-item-info">
+                <h3>${item.nome}</h3>
+                <p>R$ ${item.preco.toFixed(2)} x ${item.quantity} = R$ ${(
+              item.preco * item.quantity
+            ).toFixed(2)}</p>
+              </div>
+              <div class="cart-item-controls">
+                <button class="qty-btn" onclick="updateQuantity('${
+                  item.id
+                }', -1)">-</button>
+                <span>${item.quantity}</span>
+                <button class="qty-btn" onclick="updateQuantity('${
+                  item.id
+                }', 1)">+</button>
+                <button class="remove-btn" onclick="removeFromCart('${
+                  item.id
+                }')">Remover</button>
+              </div>
+            `;
+            cartItemsContainer.appendChild(cartItem);
+          });
+        }
+
+        cartTotalPrice.textContent = calculateTotal();
+      }
+
+      // Mostrar notificação
+      function showNotification(message) {
+        const notification = document.createElement("div");
+        notification.className = "notification";
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 3000);
+      }
+
+      // Gerar mensagem para WhatsApp
+      function generateWhatsAppMessage() {
+        const restaurantWhatsApp = document
+          .getElementById("restaurant-whatsapp")
+          .textContent.replace("WhatsApp: ", "");
+        let message = "Olá! Gostaria de fazer o seguinte pedido:\n\n";
+        cart.forEach((item) => {
+          message += `${item.quantity}x ${item.nome} - R$ ${(
+            item.preco * item.quantity
+          ).toFixed(2)}\n`;
+        });
+        message += `\nTotal: R$ ${calculateTotal()}\n`;
+        message +=
+          "Por favor, confirme a disponibilidade e o endereço de entrega.";
+        const encodedMessage = encodeURIComponent(message);
+        return `https://wa.me/${restaurantWhatsApp.replace(
+          /[^0-9]/g,
+          ""
+        )}?text=${encodedMessage}`;
+      }
+
+      fetch("menu.json")
+        .then((r) => r.json())
+        .then((data) => {
+          const allItemsMap = new Map();
+
+          // Header
+          document.getElementById("restaurant-name").textContent =
+            data.restaurant.name;
+          document.getElementById("restaurant-location").textContent =
+            data.restaurant.location;
+          document.getElementById(
+            "restaurant-whatsapp"
+          ).textContent = `WhatsApp: ${data.restaurant.whatsapp}`;
+
+          const destaquesGrid = document.getElementById("destaques-grid");
+          const allCategoriesContainer =
+            document.getElementById("all-categories");
+          const categoryButtonsContainer =
+            document.getElementById("category-buttons");
+
+          // === DESTAQUES ===
+          data.destaques.forEach((item, i) => {
+            const card = createCard(item);
+            destaquesGrid.appendChild(card);
+            allItemsMap.set(item.id, {
+              element: card,
+              section: document.getElementById("destaques"),
+            });
+            animateCard(card, i);
+          });
+
+          // === CATEGORIAS (sem tabs) ===
+          data.categorias.forEach((cat) => {
+            // Botão de filtro
+            const filterBtn = document.createElement("button");
+            filterBtn.className = "filter-btn";
+            filterBtn.textContent = cat.nome;
+            filterBtn.dataset.category = cat.id;
+            categoryButtonsContainer.appendChild(filterBtn);
+
+            // Seção da categoria
+            const section = document.createElement("section");
+            section.className = "section category-section";
+            section.dataset.category = cat.id;
+            section.innerHTML = `<h2>${cat.nome}</h2><div class="items-grid"></div>`;
+            allCategoriesContainer.appendChild(section);
+
+            const grid = section.querySelector(".items-grid");
+            cat.itens.forEach((item, i) => {
+              const card = createCard(item);
+              grid.appendChild(card);
+              allItemsMap.set(item.id, { element: card, section });
+              animateCard(card, i);
+            });
+          });
+
+          // === FILTRO POR CATEGORIA ===
+          document.querySelectorAll(".filter-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              document
+                .querySelectorAll(".filter-btn")
+                .forEach((b) => b.classList.remove("active"));
+              btn.classList.add("active");
+
+              const cat = btn.dataset.category;
+
+              // Mostra/esconde seções
+              document
+                .querySelectorAll(".category-section, #destaques")
+                .forEach((sec) => {
+                  if (cat === "todos") {
+                    sec.style.display = "block";
+                  } else if (
+                    sec.id === "destaques" ||
+                    sec.dataset.category === cat
+                  ) {
+                    sec.style.display = "block";
+                  } else {
+                    sec.style.display = "none";
+                  }
+                });
+            });
+          });
+
+          // === BUSCA COM AUTOCOMPLETE ===
+          const searchInput = document.getElementById("search-input");
+          const resultsContainer = document.getElementById(
+            "autocomplete-results"
+          );
+          const allItemsArray = [
+            ...data.destaques,
+            ...data.categorias.flatMap((c) => c.itens),
+          ];
+
+          searchInput.addEventListener("input", () => {
+            const query = searchInput.value.trim().toLowerCase();
+            resultsContainer.innerHTML = "";
+            if (query.length < 2) return;
+
+            const matches = allItemsArray
+              .filter((item) => item.nome.toLowerCase().includes(query))
+              .slice(0, 8);
+
+            matches.forEach((item) => {
+              const div = document.createElement("div");
+              div.className = "autocomplete-item";
+              div.innerHTML = `<strong>${
+                item.nome
+              }</strong><span>R$ ${item.preco.toFixed(2)}</span>`;
+              div.onclick = () => {
+                searchInput.value = item.nome;
+                resultsContainer.innerHTML = "";
+
+                const target = allItemsMap.get(item.id);
+                if (target) {
+                  const section = target.section;
+                  section.style.display = "block";
+                  section.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+
+                  target.element.style.cssText +=
+                    "transform:scale(1.04); box-shadow:0 0 0 4px rgba(198,40,40,0.25);";
+                  setTimeout(() => {
+                    target.element.style.transform = "";
+                    target.element.style.boxShadow = "";
+                  }, 1600);
+                }
+              };
+              resultsContainer.appendChild(div);
+            });
+          });
+
+          // Fecha autocomplete ao clicar fora
+          document.addEventListener("click", (e) => {
+            if (
+              !searchInput.contains(e.target) &&
+              !resultsContainer.contains(e.target)
+            ) {
+              resultsContainer.innerHTML = "";
+            }
+          });
+
+          // Animações de entrada
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach(
+              (entry) =>
+                entry.isIntersecting && entry.target.classList.add("visible")
+            );
+          });
+          document
+            .querySelectorAll(".section")
+            .forEach((el) => observer.observe(el));
+
+          // Header sombra
+          window.addEventListener("scroll", () => {
+            document
+              .querySelector("header")
+              .classList.toggle("scrolled", window.scrollY > 0);
+          });
+
+          // Inicializar carrinho
+          loadCart();
+
+          // Eventos do Modal do Carrinho
+          const cartIcon = document.getElementById("cart-icon");
+          const cartModal = document.getElementById("cart-modal");
+          const closeModal = document.getElementById("close-modal");
+          const checkoutBtn = document.getElementById("checkout-btn");
+
+          cartIcon.addEventListener("click", () => {
+            cartModal.style.display = "block";
+            updateCartDisplay();
+          });
+
+          closeModal.addEventListener("click", () => {
+            cartModal.style.display = "none";
+          });
+
+          window.addEventListener("click", (e) => {
+            if (e.target === cartModal) {
+              cartModal.style.display = "none";
+            }
+          });
+
+          checkoutBtn.addEventListener("click", () => {
+            if (cart.length > 0) {
+              const whatsappUrl = generateWhatsAppMessage();
+              window.open(whatsappUrl, "_blank");
+              // Limpar carrinho após checkout (opcional)
+              // cart = [];
+              // saveCart();
+              // updateCartDisplay();
+              // cartModal.style.display = 'none';
+            } else {
+              alert("Seu carrinho está vazio!");
+            }
+          });
+        });
+
+      function createCard(item) {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <img src="${item.img || "placeholder.jpg"}" alt="${
+          item.nome
+        }" loading="lazy">
+          <div class="item-info">
+            <h3>${item.nome}</h3>
+            <p>${item.descricao || ""}</p>
+            <p class="price">R$ ${item.preco.toFixed(2)}</p>
+            <button class="add-to-cart">Adicionar</button>
+          </div>
+        `;
+        // Adicionar evento ao botão "Adicionar"
+        card
+          .querySelector(".add-to-cart")
+          .addEventListener("click", () => addToCart(item));
+        return card;
+      }
+
+      function animateCard(card, i) {
+        card.style.opacity = "0";
+        card.style.transform = "translateY(30px)";
+        setTimeout(() => {
+          card.style.transition = "all 0.6s ease-out";
+          card.style.opacity = "1";
+          card.style.transform = "translateY(0)";
+        }, i * 80 + 100);
+      }
+    </script>
+  </body>
+</html>

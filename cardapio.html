@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gildo Lanches - Cardápio Digital</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .cart-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .big-btn {
+        background: #c62828;
+        color: white;
+        border: none;
+        display: center;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 1.6rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.3s;
+        width: 98%;
+        margin: 15px 0;
+      }
+      .big-btn:hover {
+        background: #a72222;
+      }
+      .big-btn small {
+        display: block;
+        font-size: 0.9rem;
+        margin-top: 6px;
+        opacity: 0.9;
+        font-weight: normal;
+      }
+      .modal-content input[type="text"],
+      .modal-content select {
+        width: 100%;
+        padding: 14px;
+        border: 1.8px solid #ddd;
+        border-radius: 12px;
+        font-size: 1rem;
+        margin: 8px 0 20px;
+        background: white;
+      }
+      .modal-content input:focus,
+      .modal-content select:focus {
+        outline: none;
+        border-color: #c62828;
+      }
+      .modal-content label {
+        font-size: 1.1rem;
+        color: #444;
+        font-weight: 500;
+        display: block;
+        margin-top: 10px;
+      }
+      .info-text {
+        text-align: center;
+        color: #666;
+        margin: 20px 0;
+        font-size: 1.1rem;
+      }
+      #codigo-retirada {
+        font-size: 2.8rem;
+        color: #c62828;
+        font-weight: bold;
+        letter-spacing: 8px;
+      }
+      #entrega-modal .cart-total,
+      #retirada-modal .cart-total {
+        font-size: 1.3rem;
+        margin: 20px 0;
+        text-align: center;
+        background: #f9f9f9;
+        padding: 18px;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="https://www.instagram.com/gildolanchespe/" target="_blank">
+        <img
+          src="imgs/gildo_head.png"
+          alt="Logo Gildo Lanches"
+          class="logo-header"
+        />
+      </a>
+      <h1 id="restaurant-name"></h1>
+      <p id="restaurant-location"></p>
+      <p id="restaurant-whatsapp"></p>
+    </header>
+
+    <div class="cart-icon" id="cart-icon">
+      <span>🛒</span> <span class="cart-count" id="cart-count">0</span>
+    </div>
+
+    <!-- Modal do Carrinho (apenas itens + subtotal) -->
+    <div id="cart-modal" class="modal">
+      <div class="modal-content" id="modal-content">
+        <span class="close-modal">×</span>
+        <h2>Seu Carrinho</h2>
+        <h4>Deslize a tela</h4>
+        <div id="cart-items"></div>
+        <div class="cart-footer">
+          <div class="cart-total">
+            Subtotal: R$ <span id="cart-subtotal">0.00</span>
+          </div>
+          <button class="checkout-btn" id="proceed-checkout">
+            Finalizar Pedido
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal escolha entrega/retirada -->
+    <div id="tipo-pedido-modal" class="modal">
+      <div class="modal-content">
+        <span class="close-modal">×</span>
+        <h2>Como você quer receber?</h2>
+        <button class="big-btn" id="retirada-btn">
+          Retirada no Local<br /><small>(sem taxa)</small>
+        </button>
+        <button class="big-btn" id="entrega-btn">Entrega a domicílio</button>
+      </div>
+    </div>
+
+    <!-- Modal Retirada -->
+    <div id="retirada-modal" class="modal">
+      <div class="modal-content">
+        <span class="close-modal">×</span>
+        <h2>Retirada no Local</h2>
+        <p class="info-text">Seu pedido ficará pronto em poucos minutos!</p>
+        <label>Nome para retirada:</label>
+        <input type="text" id="nome-retirada" placeholder="Ex: João Silva" />
+        <p class="info-text">Mostre este código na retirada:</p>
+        <div style="text-align: center; padding: 20px 0">
+          <strong id="codigo-retirada">0000</strong>
+        </div>
+        <div class="cart-total">
+          Total: R$ <span id="total-retirada">0.00</span>
+        </div>
+        <button class="checkout-btn">Enviar Pedido no WhatsApp</button>
+      </div>
+    </div>
+
+    <!-- Modal Entrega -->
+    <div id="entrega-modal" class="modal">
+      <div class="modal-content">
+        <span class="close-modal">×</span>
+        <h2>Entrega a Domicílio</h2>
+        <label>Nome completo:</label>
+        <input type="text" id="nome-entrega" placeholder="Ex: Maria Oliveira" />
+        <label>Rua/Avenida + número:</label>
+        <input
+          type="text"
+          id="rua-entrega"
+          placeholder="Ex: Rua da Aurora, 529"
+        />
+        <label>Complemento (opcional):</label>
+        <input
+          type="text"
+          id="complemento-entrega"
+          placeholder="Apt 301, Casa 2, etc."
+        />
+        <label>Bairro:</label>
+        <select id="bairro-entrega">
+          <option value="0">Selecione o bairro</option>
+          <option value="3">Derby – R$ 3,00</option>
+          <option value="3">Ilha Do Leite – R$ 4,00</option>
+          <option value="5">Graças – R$ 5,00</option>
+          <option value="5">Espinheiro – R$ 5,00</option>
+          <option value="2">Batalhão da Polícia – R$ 2,00</option>
+        </select>
+        <div class="cart-total">
+          Subtotal: R$ <span id="subtotal-entrega">0.00</span><br />
+          Taxa de entrega: R$ <span id="taxa-entrega">0.00</span><br />
+          <strong>Total: R$ <span id="total-entrega">0.00</span></strong>
+        </div>
+        <button class="checkout-btn">Enviar Pedido no WhatsApp</button>
+      </div>
+    </div>
+
+    <div class="controls-container">
+      <div class="category-filter">
+        <button class="filter-btn active" data-category="todos">Todos</button>
+        <div id="category-buttons"></div>
+      </div>
+      <div class="search-container">
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Buscar item..."
+          autocomplete="off"
+        />
+        <div id="autocomplete-results" class="autocomplete-dropdown"></div>
+      </div>
+    </div>
+
+    <section id="destaques" class="section">
+      <h2>Destaques</h2>
+      <div class="items-grid" id="destaques-grid"></div>
+    </section>
+
+    <div id="all-categories"></div>
+
+    <script>
+      fetch("menu.json")
+        .then((r) => r.json())
+        .then((data) => {
+          const allItemsMap = new Map();
+          let cart = [];
+
+          // Header
+          document.getElementById("restaurant-name").textContent =
+            data.restaurant.name;
+          document.getElementById("restaurant-location").textContent =
+            data.restaurant.location;
+          document.getElementById(
+            "restaurant-whatsapp"
+          ).textContent = `WhatsApp: ${data.restaurant.whatsapp}`;
+
+          const destaquesGrid = document.getElementById("destaques-grid");
+          const allCategoriesContainer =
+            document.getElementById("all-categories");
+          const categoryButtonsContainer =
+            document.getElementById("category-buttons");
+
+          // === DESTAQUES ===
+          data.destaques.forEach((item, i) => {
+            const card = createCard(item);
+            destaquesGrid.appendChild(card);
+            allItemsMap.set(item.id, {
+              element: card,
+              section: document.getElementById("destaques"),
+              item: item,
+            });
+            animateCard(card, i);
+          });
+
+          // === CATEGORIAS ===
+          data.categorias.forEach((cat) => {
+            const filterBtn = document.createElement("button");
+            filterBtn.className = "filter-btn";
+            filterBtn.textContent = cat.nome;
+            filterBtn.dataset.category = cat.id;
+            categoryButtonsContainer.appendChild(filterBtn);
+
+            const section = document.createElement("section");
+            section.className = "section category-section";
+            section.dataset.category = cat.id;
+            section.innerHTML = `<h2>${cat.nome}</h2><div class="items-grid"></div>`;
+            allCategoriesContainer.appendChild(section);
+
+            const grid = section.querySelector(".items-grid");
+            cat.itens.forEach((item, i) => {
+              const card = createCard(item);
+              grid.appendChild(card);
+              allItemsMap.set(item.id, { element: card, section, item });
+              animateCard(card, i);
+            });
+          });
+
+          // === FILTRO DE CATEGORIAS ===
+          document.querySelectorAll(".filter-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              document
+                .querySelectorAll(".filter-btn")
+                .forEach((b) => b.classList.remove("active"));
+              btn.classList.add("active");
+              const cat = btn.dataset.category;
+              document
+                .querySelectorAll(".category-section, #destaques")
+                .forEach((sec) => {
+                  if (cat === "todos") {
+                    sec.style.display = "block";
+                  } else if (
+                    sec.id === "destaques" ||
+                    sec.dataset.category === cat
+                  ) {
+                    sec.style.display = "block";
+                  } else {
+                    sec.style.display = "none";
+                  }
+                });
+            });
+          });
+
+          // === BUSCA COM AUTOCOMPLETE ===
+          const searchInput = document.getElementById("search-input");
+          const resultsContainer = document.getElementById(
+            "autocomplete-results"
+          );
+          const allItemsArray = [
+            ...data.destaques,
+            ...data.categorias.flatMap((c) => c.itens),
+          ];
+
+          searchInput.addEventListener("input", () => {
+            const query = searchInput.value.trim().toLowerCase();
+            resultsContainer.innerHTML = "";
+            if (query.length < 2) return;
+
+            const matches = allItemsArray
+              .filter((item) => item.nome.toLowerCase().includes(query))
+              .slice(0, 8);
+
+            matches.forEach((item) => {
+              const div = document.createElement("div");
+              div.className = "autocomplete-item";
+              div.innerHTML = `<strong>${
+                item.nome
+              }</strong><span>R$ ${item.preco.toFixed(2)}</span>`;
+              div.onclick = () => {
+                searchInput.value = item.nome;
+                resultsContainer.innerHTML = "";
+                const target = allItemsMap.get(item.id);
+                if (target) {
+                  target.section.style.display = "block";
+                  target.section.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                  target.element.style.cssText +=
+                    "transform:scale(1.04); box-shadow:0 0 0 4px rgba(198,40,40,0.25);";
+                  setTimeout(() => {
+                    target.element.style.transform = "";
+                    target.element.style.boxShadow = "";
+                  }, 1600);
+                }
+              };
+              resultsContainer.appendChild(div);
+            });
+          });
+
+          document.addEventListener("click", (e) => {
+            if (
+              !searchInput.contains(e.target) &&
+              !resultsContainer.contains(e.target)
+            ) {
+              resultsContainer.innerHTML = "";
+            }
+          });
+
+          // Animações de entrada das seções
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) entry.target.classList.add("visible");
+            });
+          });
+          document
+            .querySelectorAll(".section")
+            .forEach((el) => observer.observe(el));
+
+          // Header com sombra ao rolar
+          window.addEventListener("scroll", () => {
+            document
+              .querySelector("header")
+              .classList.toggle("scrolled", window.scrollY > 0);
+          });
+
+          // === FUNÇÕES DO CARRINHO ===
+          function getSubtotal() {
+            return cart.reduce((sum, item) => sum + item.preco * item.qty, 0);
+          }
+
+          function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById("cart-count").textContent = count;
+          }
+
+          function addToCart(item) {
+            const existing = cart.find((c) => c.id === item.id);
+            if (existing) existing.qty++;
+            else cart.push({ ...item, qty: 1 });
+            updateCartCount();
+          }
+
+          function flyToCart(imgSrc, startRect, cartRect) {
+            const flyer = document.createElement("img");
+            flyer.src = imgSrc;
+            flyer.style.position = "fixed";
+            flyer.style.left = `${startRect.left}px`;
+            flyer.style.top = `${startRect.top}px`;
+            flyer.style.width = `${startRect.width}px`;
+            flyer.style.height = `${startRect.height}px`;
+            flyer.style.zIndex = "1000";
+            flyer.style.pointerEvents = "none";
+            document.body.appendChild(flyer);
+
+            const deltaX =
+              cartRect.left +
+              cartRect.width / 2 -
+              startRect.left -
+              startRect.width / 2;
+            const deltaY =
+              cartRect.top +
+              cartRect.height / 2 -
+              startRect.top -
+              startRect.height / 2;
+
+            flyer.animate(
+              [
+                {
+                  transform: "translate(0px, 0px) scale(1) rotate(0deg)",
+                  opacity: 1,
+                },
+                {
+                  transform: `translate(${deltaX / 2}px, ${
+                    deltaY / 2 - 100
+                  }px) scale(1.2) rotate(10deg)`,
+                  opacity: 1,
+                },
+                {
+                  transform: `translate(${deltaX}px, ${deltaY}px) scale(0.5) rotate(0deg)`,
+                  opacity: 0,
+                },
+              ],
+              {
+                duration: 800,
+                easing: "cubic-bezier(0.25, 0.1, 0.25, 1)",
+                fill: "forwards",
+              }
+            );
+
+            setTimeout(() => flyer.remove(), 800);
+          }
+
+          function showNotification(message) {
+            const notif = document.createElement("div");
+            notif.className = "notification";
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+          }
+
+          // Adicionar ao carrinho (botões dos cards)
+          document.querySelectorAll(".add-to-cart").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const card = btn.closest(".item-card");
+              const id = card.dataset.id;
+              const item = allItemsMap.get(id).item;
+              addToCart(item);
+
+              const img = card.querySelector("img");
+              const startRect = img.getBoundingClientRect();
+              const cartRect = document
+                .getElementById("cart-icon")
+                .getBoundingClientRect();
+              flyToCart(item.img || "placeholder.jpg", startRect, cartRect);
+
+              showNotification(`${item.nome} adicionado ao carrinho!`);
+            });
+          });
+
+          // Renderiza itens do carrinho
+          function renderCartItems() {
+            const container = document.getElementById("cart-items");
+            container.innerHTML = "";
+            if (cart.length === 0) {
+              container.innerHTML =
+                '<p class="empty-cart">Seu carrinho está vazio.</p>';
+            } else {
+              cart.forEach((item) => {
+                const div = document.createElement("div");
+                div.className = "cart-item";
+                div.innerHTML = `
+                  <img src="${item.img || "placeholder.jpg"}" alt="${
+                  item.nome
+                }" class="cart-item-img">
+                  <div class="cart-item-info">
+                    <strong>${item.nome}</strong>
+                    <p>R$ ${item.preco.toFixed(2)} x ${item.qty} = R$ ${(
+                  item.preco * item.qty
+                ).toFixed(2)}</p>
+                  </div>
+                  <div class="cart-item-controls">
+                    <button class="qty-btn" onclick="changeQty('${
+                      item.id
+                    }', -1)">-</button>
+                    <span>${item.qty}</span>
+                    <button class="qty-btn" onclick="changeQty('${
+                      item.id
+                    }', 1)">+</button>
+                    <button class="remove-btn" onclick="removeFromCart('${
+                      item.id
+                    }')">Remover</button>
+                  </div>
+                `;
+                container.appendChild(div);
+              });
+            }
+            document.getElementById("cart-subtotal").textContent =
+              getSubtotal().toFixed(2);
+          }
+
+          window.changeQty = function (id, delta) {
+            const item = cart.find((c) => c.id === id);
+            if (item) {
+              item.qty += delta;
+              if (item.qty <= 0) removeFromCart(id);
+              else {
+                renderCartItems();
+                updateCartCount();
+              }
+            }
+          };
+
+          window.removeFromCart = function (id) {
+            cart = cart.filter((c) => c.id !== id);
+            renderCartItems();
+            updateCartCount();
+          };
+
+          // Abre/fecha modais
+          function openModal(id) {
+            document.getElementById(id).style.display = "flex";
+          }
+
+          function closeModal(id) {
+            document.getElementById(id).style.display = "none";
+          }
+
+          // Fecha qualquer modal ao clicar fora ou no X
+          document.querySelectorAll(".modal").forEach((modal) => {
+            modal.addEventListener("click", (e) => {
+              if (
+                e.target === modal ||
+                e.target.classList.contains("close-modal")
+              ) {
+                modal.style.display = "none";
+              }
+            });
+          });
+
+          // Botão "Finalizar Pedido" do carrinho → abre escolha entrega/retirada
+          document
+            .getElementById("proceed-checkout")
+            .addEventListener("click", () => {
+              if (cart.length === 0) {
+                alert("Seu carrinho está vazio!");
+                return;
+              }
+              renderCartItems();
+              openModal("tipo-pedido-modal");
+            });
+
+          // Retirada no local
+          document
+            .getElementById("retirada-btn")
+            .addEventListener("click", () => {
+              closeModal("tipo-pedido-modal");
+              const subtotal = getSubtotal();
+              document.getElementById("total-retirada").textContent =
+                subtotal.toFixed(2);
+              const codigo = String(Math.floor(1000 + Math.random() * 9000));
+              document.getElementById("codigo-retirada").textContent = codigo;
+              openModal("retirada-modal");
+            });
+
+          // Entrega a domicílio
+          document
+            .getElementById("entrega-btn")
+            .addEventListener("click", () => {
+              closeModal("tipo-pedido-modal");
+              const subtotal = getSubtotal();
+              document.getElementById("subtotal-entrega").textContent =
+                subtotal.toFixed(2);
+              document.getElementById("taxa-entrega").textContent = "0.00";
+              document.getElementById("total-entrega").textContent =
+                subtotal.toFixed(2);
+              openModal("entrega-modal");
+            });
+
+          // Atualiza taxa ao mudar bairro
+          document
+            .getElementById("bairro-entrega")
+            .addEventListener("change", function () {
+              const taxa = parseFloat(this.value) || 0;
+              const subtotal = getSubtotal();
+              document.getElementById("taxa-entrega").textContent =
+                taxa.toFixed(2);
+              document.getElementById("total-entrega").textContent = (
+                subtotal + taxa
+              ).toFixed(2);
+            });
+
+          // Enviar pedido de RETIRADA
+          document
+            .querySelector("#retirada-modal .checkout-btn")
+            .addEventListener("click", () => {
+              const nome = document
+                .getElementById("nome-retirada")
+                .value.trim();
+              if (!nome) {
+                alert("Por favor, informe o nome para retirada.");
+                return;
+              }
+              const codigo =
+                document.getElementById("codigo-retirada").textContent;
+              const total = getSubtotal();
+
+              let message = "*Pedido para Retirada - Gildo Lanches* 🛍️\n\n";
+              message += `Nome: *${nome}*\n`;
+              message += `Código de retirada: *${codigo}*\n\n`;
+              cart.forEach((item) => {
+                message += `• ${item.qty}x ${item.nome}\nR$ ${(
+                  item.preco * item.qty
+                ).toFixed(2)}\n\n`;
+              });
+              message += `────────────────\n`;
+              message += `*TOTAL: R$ ${total.toFixed(2)}*\n\n`;
+              message += `Obrigado! Venha buscar com o código. ❤️`;
+
+              const phone = data.restaurant.whatsapp.replace(/\D/g, "");
+              window.open(
+                `https://wa.me/55${phone}?text=${encodeURIComponent(message)}`,
+                "_blank"
+              );
+
+              // Limpa tudo
+              cart = [];
+              updateCartCount();
+              renderCartItems();
+              document.getElementById("nome-retirada").value = "";
+              closeModal("retirada-modal");
+            });
+
+          // Enviar pedido de ENTREGA
+          document
+            .querySelector("#entrega-modal .checkout-btn")
+            .addEventListener("click", () => {
+              const nome = document.getElementById("nome-entrega").value.trim();
+              const rua = document.getElementById("rua-entrega").value.trim();
+              const complemento = document
+                .getElementById("complemento-entrega")
+                .value.trim();
+              const bairroSelect = document.getElementById("bairro-entrega");
+
+              if (!nome || !rua || bairroSelect.selectedIndex === 0) {
+                alert(
+                  "Preencha todos os campos obrigatórios e selecione o bairro."
+                );
+                return;
+              }
+
+              const taxa = parseFloat(bairroSelect.value);
+              const bairroTexto =
+                bairroSelect.options[bairroSelect.selectedIndex].text.split(
+                  " – "
+                )[0];
+              const subtotal = getSubtotal();
+              const total = subtotal + taxa;
+
+              let message = "*Pedido para Entrega - Gildo Lanches* 🚚\n\n";
+              message += `Nome: *${nome}*\n`;
+              message += `Endereço: ${rua}${
+                complemento ? " - " + complemento : ""
+              }\n`;
+              message += `Bairro: ${bairroTexto}\n\n`;
+              cart.forEach((item) => {
+                message += `• ${item.qty}x ${item.nome}\nR$ ${(
+                  item.preco * item.qty
+                ).toFixed(2)}\n\n`;
+              });
+              message += `Subtotal: R$ ${subtotal.toFixed(2)}\n`;
+              message += `Taxa de entrega: R$ ${taxa.toFixed(2)}\n`;
+              message += `────────────────\n`;
+              message += `*TOTAL: R$ ${total.toFixed(2)}*\n\n`;
+              message += `Causa Ganha!`;
+
+              const phone = data.restaurant.whatsapp.replace(/\D/g, "");
+              window.open(
+                `https://wa.me/55${phone}?text=${encodeURIComponent(message)}`,
+                "_blank"
+              );
+
+              // Limpa tudo
+              cart = [];
+              updateCartCount();
+              renderCartItems();
+              document.getElementById("nome-entrega").value = "";
+              document.getElementById("rua-entrega").value = "";
+              document.getElementById("complemento-entrega").value = "";
+              bairroSelect.selectedIndex = 0;
+              closeModal("entrega-modal");
+            });
+
+          // Ícone do carrinho abre o modal
+          document.getElementById("cart-icon").addEventListener("click", () => {
+            renderCartItems();
+            openModal("cart-modal");
+          });
+        });
+
+      // Cria card de item
+      function createCard(item) {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.dataset.id = item.id;
+        card.innerHTML = `
+          <img src="${item.img || "placeholder.jpg"}" alt="${
+          item.nome
+        }" loading="lazy">
+          <div class="item-info">
+            <h3>${item.nome}</h3>
+            <p>${item.descricao || ""}</p>
+            <p class="price">R$ ${item.preco.toFixed(2)}</p>
+            <button class="add-to-cart">Adicionar</button>
+          </div>
+        `;
+        return card;
+      }
+
+      // Animação de entrada dos cards
+      function animateCard(card, i) {
+        card.style.opacity = "0";
+        card.style.transform = "translateY(30px)";
+        setTimeout(() => {
+          card.style.transition = "all 0.6s ease-out";
+          card.style.opacity = "1";
+          card.style.transform = "translateY(0)";
+        }, i * 80 + 100);
+      }
+    </script>
+  </body>
+</html>
